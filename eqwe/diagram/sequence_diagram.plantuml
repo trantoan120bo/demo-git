@@ -1,0 +1,320 @@
+@startuml Warehouse Management System - Sequence Diagram
+
+!theme plain
+skinparam backgroundColor white
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 20
+skinparam maxmessagesize 60
+skinparam sequenceParticipant underline
+
+actor User as "Người dùng"
+participant "START.bat" as Start <<Batch Script>>
+participant "Main" as Main <<Application>>
+participant "KhoGUI" as GUI <<User Interface>>
+participant "ConsoleView" as Console <<Console UI>>
+participant "EditDialog" as EditUI <<Dialog>>
+participant "HangHoaController" as Controller <<Controller>>
+participant "HangHoaDAO" as DAO <<Data Access>>
+participant "DatabaseConnection" as DB <<Database>>
+participant "HangHoa" as Product <<Entity>>
+participant "ThucPham" as Food <<Concrete Product>>
+participant "DienMay" as Electric <<Concrete Product>>
+participant "SanhSu" as Ceramic <<Concrete Product>>
+database "MySQL Database" as MySQL
+
+title Hệ thống Quản lý Kho Hàng hóa - Sơ đồ tuần tự
+
+== Khởi động hệ thống ==
+User -> Start: Chạy START.bat
+activate Start
+Start -> Start: Kiểm tra Java
+Start -> Start: Hiển thị menu chính
+Start -> User: Chọn mode (GUI/Console)
+deactivate Start
+
+alt GUI Mode được chọn
+    User -> Start: Chọn option 1 (GUI Mode)
+    activate Start
+    Start -> GUI: Khởi tạo KhoGUI
+    activate GUI
+
+    == Kết nối Database & chuẩn bị bảng ==
+    GUI -> Controller: new HangHoaController()
+    activate Controller
+    Controller -> DAO: new HangHoaDAO()
+    activate DAO
+    DAO -> DB: DatabaseConnection.getInstance()
+    activate DB
+    DB -> DB: loadProperties()
+    DB -> DB: connect()
+    DB -> MySQL: Establish connection
+    activate MySQL
+    MySQL --> DB: Connection established
+    DB --> DAO: Connection ready
+    DAO -> MySQL: CREATE TABLE IF NOT EXISTS ... (4 bảng)
+    MySQL --> DAO: OK
+    deactivate DB
+    DAO --> Controller: DAO ready
+    deactivate DAO
+    Controller --> GUI: Controller ready
+    deactivate Controller
+
+    GUI -> GUI: initUI()
+    GUI -> Controller: layDanhSachHangHoa()
+    activate Controller
+    Controller -> DAO: layDanhSachHangHoa()
+    activate DAO
+    DAO -> MySQL: SELECT h.* LEFT JOIN tp/dm/ss ... ORDER BY h.MaHang
+    activate MySQL
+    MySQL --> DAO: ResultSet
+    deactivate MySQL
+    DAO --> Controller: List<HangHoa>
+    deactivate DAO
+    Controller --> GUI: List<HangHoa>
+    deactivate Controller
+    GUI --> Start: GUI started successfully
+    deactivate GUI
+    Start --> User: GUI Interface displayed
+    deactivate Start
+
+else Console Mode được chọn
+    User -> Start: Chọn option 2 (Console Mode)
+    activate Start
+    Start -> Main: java Main
+    activate Main
+
+    == Kết nối Database qua Console ==
+    Main -> Console: new ConsoleView()
+    activate Console
+    Console -> Controller: new HangHoaController()
+    activate Controller
+    Controller -> DAO: new HangHoaDAO()
+    activate DAO
+    DAO -> DB: DatabaseConnection.getInstance()
+    activate DB
+    DB -> DB: loadProperties(); connect()
+    DB -> MySQL: Establish connection
+    activate MySQL
+    MySQL --> DB: Connection OK
+    DB --> DAO: Connection ready
+    DAO -> MySQL: CREATE TABLE IF NOT EXISTS ...
+    MySQL --> DAO: OK
+    deactivate DB
+    DAO --> Controller: DAO ready
+    deactivate DAO
+    Controller --> Console: Controller ready
+    deactivate Controller
+
+    Console -> Console: showMainMenu()
+    Main --> Start: Console started
+    deactivate Main
+    Start --> User: Console menu displayed
+    deactivate Start
+end
+
+== Thao tác CRUD (Thêm/Sửa/Xóa) ==
+User -> GUI: Nhập thông tin sản phẩm mới
+activate GUI
+User -> GUI: Chọn loại hàng hóa
+GUI -> GUI: updateFieldsVisibility()
+
+alt Thêm Thực phẩm
+    GUI -> Controller: themThucPham(...raw inputs...)
+    activate Controller
+    Controller -> Controller: validate + parse ngày
+    Controller -> DAO: themThucPham(ThucPham)
+    activate DAO
+    DAO -> DB: getConnection(); setAutoCommit(false)
+    DAO -> MySQL: INSERT INTO HangHoa(... 'ThucPham' ...)
+    DAO -> MySQL: INSERT INTO ThucPham(...)
+    DAO -> DB: commit; setAutoCommit(true)
+    DAO --> Controller: true/false
+    deactivate DAO
+    Controller --> GUI: boolean result
+    deactivate Controller
+    GUI -> Controller: layDanhSachHangHoa() [reload]
+    ... như trên ...
+    GUI --> User: Thông báo kết quả
+
+else Thêm Điện máy
+    GUI -> Controller: themDienMay(...)
+    Controller -> Controller: validate
+    Controller -> DAO: themDienMay(DienMay)
+    DAO -> MySQL: INSERT HangHoa; INSERT DienMay; COMMIT
+    DAO --> Controller: result
+    Controller --> GUI: result
+    GUI --> User: Thông báo kết quả
+
+else Thêm Sành sứ
+    GUI -> Controller: themSanhSu(...)
+    Controller -> Controller: validate + parse ngày
+    Controller -> DAO: themSanhSu(SanhSu)
+    DAO -> MySQL: INSERT HangHoa; INSERT SanhSu; COMMIT
+    DAO --> Controller: result
+    Controller --> GUI: result
+    GUI --> User: Thông báo kết quả
+end
+
+== Sửa sản phẩm (Edit) ==
+User -> GUI: Click "Sửa"
+GUI -> EditUI: Mở EditDialog(hang đã chọn)
+activate EditUI
+User -> EditUI: Nhập thông tin mới
+EditUI -> Controller: capNhatHangHoa(ma, tên, SL, giá)
+activate Controller
+Controller -> Controller: validate
+Controller -> DAO: capNhatHangHoa(HangHoa)
+activate DAO
+DAO -> MySQL: UPDATE HangHoa SET ... WHERE MaHang=?
+DAO --> Controller: true/false
+deactivate DAO
+Controller --> EditUI: result
+deactivate Controller
+alt Thành công
+    EditUI -> GUI: setUpdated(true)
+    GUI -> Controller: layDanhSachHangHoa() [reload]
+    ... như trên ...
+else Thất bại
+    EditUI -> User: Hiển thị lỗi
+end
+deactivate EditUI
+
+== Xóa sản phẩm ==
+User -> GUI: Click "Xóa"
+GUI -> Controller: xoaHangHoa(ma)
+activate Controller
+Controller -> DAO: xoaHangHoa(ma)
+activate DAO
+DAO -> MySQL: DELETE FROM HangHoa WHERE MaHang=?
+DAO --> Controller: true/false
+deactivate DAO
+Controller --> GUI: result
+deactivate Controller
+GUI -> Controller: layDanhSachHangHoa() [reload]
+... như trên ...
+GUI --> User: Thông báo kết quả
+
+== Xem danh sách hàng hóa ==
+User -> GUI: Click "Xem tất cả"
+activate GUI
+GUI -> Controller: layDanhSachHangHoa()
+activate Controller
+Controller -> DAO: layDanhSachHangHoa()
+activate DAO
+DAO -> MySQL: SELECT h.* LEFT JOIN tp/dm/ss ...
+activate MySQL
+MySQL --> DAO: ResultSet
+deactivate MySQL
+DAO -> DAO: Xử lý ResultSet -> tạo đối tượng đúng loại
+loop Cho mỗi row trong ResultSet
+    alt Loại = ThucPham
+        DAO -> Food: new ThucPham(...)
+        activate Food
+        Food --> DAO: ThucPham object
+        deactivate Food
+    else Loại = DienMay
+        DAO -> Electric: new DienMay(...)
+        activate Electric
+        Electric --> DAO: DienMay object
+        deactivate Electric
+    else Loại = SanhSu
+        DAO -> Ceramic: new SanhSu(...)
+        activate Ceramic
+        Ceramic --> DAO: SanhSu object
+        deactivate Ceramic
+    end
+end
+DAO --> Controller: List<HangHoa>
+deactivate DAO
+Controller --> GUI: List<HangHoa>
+deactivate Controller
+GUI -> GUI: Cập nhật table model (VAT, Giá có VAT, daKho)
+GUI --> User: Hiển thị danh sách
+deactivate GUI
+
+== Tìm kiếm theo mã và xem chi tiết ==
+User -> GUI: Nhập mã và click "Tìm kiếm"
+activate GUI
+GUI -> Controller: timHangHoa(ma)
+activate Controller
+Controller -> DAO: timHangHoa(ma)
+activate DAO
+DAO -> MySQL: SELECT h.* LEFT JOIN tp/dm/ss WHERE h.MaHang=?
+activate MySQL
+MySQL --> DAO: 0/1 row
+deactivate MySQL
+DAO --> Controller: HangHoa|null
+deactivate DAO
+Controller --> GUI: HangHoa|null
+deactivate Controller
+alt Tìm thấy
+    GUI -> Product: getVATRate()/getGiaCoVAT()/daKho()
+    GUI --> User: Hiển thị chi tiết
+else Không tìm thấy
+    GUI --> User: Thông báo không có kết quả
+end
+deactivate GUI
+
+== Tìm kiếm sản phẩm sắp hết hạn ==
+User -> GUI: Click "Sắp hết hạn"
+activate GUI
+GUI -> Controller: timSanPhamSapHetHan()
+activate Controller
+Controller -> DAO: timSanPhamSapHetHanTrongTuan()
+activate DAO
+DAO -> MySQL: SELECT ... WHERE NgayHetHan BETWEEN CURDATE() AND +7d
+activate MySQL
+MySQL --> DAO: ResultSet (sản phẩm sắp hết hạn)
+deactivate MySQL
+DAO --> Controller: List<ThucPham>
+deactivate DAO
+Controller --> GUI: List<ThucPham>
+deactivate Controller
+GUI --> User: Hiển thị danh sách sản phẩm sắp hết hạn
+deactivate GUI
+
+== Tính toán thống kê ==
+User -> GUI: Click "Thống kê"
+activate GUI
+GUI -> Controller: layDanhSachHangHoa(); getSoLuongTheoLoai("thucpham|dienmay|sanhsu")
+activate Controller
+Controller -> DAO: layDanhSachHangHoa() (nếu chưa cache)
+activate DAO
+DAO -> MySQL: SELECT h.* LEFT JOIN tp/dm/ss ...
+activate MySQL
+MySQL --> DAO: List dữ liệu
+deactivate MySQL
+DAO --> Controller: List<HangHoa>
+deactivate DAO
+Controller -> Controller: Tính tổng giá trị, tổng giá trị có VAT
+Controller --> GUI: Số liệu tổng hợp (counts, tổng, tổng có VAT)
+deactivate Controller
+
+GUI -> Controller: tinhTrungBinhSoLuongDienMay()
+activate Controller
+Controller -> DAO: tinhTrungBinhSoLuongDienMay()
+activate DAO
+DAO -> MySQL: SELECT AVG(SoLuongTon) FROM HangHoa WHERE LoaiHang='DienMay'
+activate MySQL
+MySQL --> DAO: Giá trị trung bình
+deactivate MySQL
+DAO --> Controller: avgQuantity
+deactivate DAO
+Controller --> GUI: avgQuantity
+deactivate Controller
+
+GUI --> User: Hiển thị thống kê (bao gồm VAT)
+deactivate GUI
+
+== Đóng ứng dụng ==
+User -> GUI: Đóng cửa sổ
+activate GUI
+note right of GUI
+    Ứng dụng thoát (System.exit)
+    Kết nối DB sẽ được JVM thu hồi.
+    (Có thể gọi DB.closeConnection() nếu cần)
+end note
+GUI --> User: Ứng dụng đóng
+deactivate GUI
+
+@enduml
