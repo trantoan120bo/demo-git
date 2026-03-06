@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "540321885623",
+    "firebase_url": "https://qlct-1e11c-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "qlct-1e11c",
+    "storage_bucket": "qlct-1e11c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:540321885623:android:e61ea3b90c1d9ac1f70c32",
+        "android_client_info": {
+          "package_name": "com.example.modified_expensify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeJqLgrk3YNVfpFKnlXpCNkqLfY0g7atA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

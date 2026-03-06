@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:colorBackground">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:divider="?android:attr/listDivider"
+            android:showDividers="middle"
+            android:dividerPadding="8dp">
+
+                <!-- Header: Avatar + Name + Email -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="16dp">
+
+                        <de.hdodenhof.circleimageview.CircleImageView
+                            android:id="@+id/imgUserAvatar"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:src="@drawable/default_avatar"
+                            app:civ_border_width="1dp"
+                            app:civ_border_color="@color/gray_border" />
+
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_marginStart="16dp"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content">
+
+                                <TextView
+                                    android:id="@+id/user_details"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp"
+                                    android:textColor="?android:textColorPrimary"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"/>
+
+                        </LinearLayout>
+                </LinearLayout>
+
+                <!-- Nút: Edit Profile -->
+                <Button
+                    android:id="@+id/bntEditProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/edit_profile"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Setting item: Đổi màu -->
+                <LinearLayout
+                    android:id="@+id/itemChangeColor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                        <ImageView
+                            android:src="@drawable/ic_color_palette"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:tint="?attr/colorOnSurface"
+                            android:contentDescription="@string/change_theme" />
+
+                        <TextView
+                            android:text="@string/change_theme"
+                            android:textSize="16sp"
+                            android:textColor="?android:textColorPrimary"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content" />
+
+                        <ImageView
+                            android:src="@drawable/ic_chevron_right"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            app:tint="?attr/colorOnSurface"
+                            android:contentDescription="Next" />
+                </LinearLayout>
+
+                <!-- Setting item: Thay đổi ngôn ngữ -->
+                <LinearLayout
+                    android:id="@+id/itemChangeLanguage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                        <ImageView
+                            android:src="@drawable/ic_language"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:tint="?attr/colorOnSurface"
+                            android:contentDescription="Ngôn ngữ" />
+
+                        <TextView
+                            android:text="@string/change_language"
+                            android:textSize="16sp"
+                            android:textColor="?android:textColorPrimary"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content" />
+
+                        <ImageView
+                            android:src="@drawable/ic_chevron_right"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            app:tint="?attr/colorOnSurface"
+                            android:contentDescription="Next" />
+                </LinearLayout>
+
+                <!-- Setting item: Đăng xuất -->
+                <LinearLayout
+                    android:id="@+id/itemLogout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                        <ImageView
+                            android:src="@drawable/ic_logout"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:tint="?attr/colorOnSurface"
+                            android:contentDescription="Đăng xuất" />
+
+                        <TextView
+                            android:text="@string/logout"
+                            android:textSize="16sp"
+                            android:textColor="?android:textColorPrimary"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content" />
+
+                        <ImageView
+                            android:src="@drawable/ic_chevron_right"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            app:tint="?attr/colorOnSurface"
+                            android:contentDescription="Next" />
+                </LinearLayout>
+
+        </LinearLayout>
+</ScrollView>
